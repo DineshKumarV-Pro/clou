@@ -1,0 +1,13 @@
+{
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_WEATHER_GATEWAY_URL": "https://clou-weather-gateway.dineshkumarv-pro.workers.dev"
+      }
+    }
+  }
+}

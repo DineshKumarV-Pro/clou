@@ -9,6 +9,7 @@ import { TemperatureCurveChart } from '@/components/charts/TemperatureCurveChart
 import { AttributionFooter } from '@/components/layouts/AttributionFooter';
 import { ScreenContainer } from '@/components/layouts/ScreenContainer';
 import { SectionHeader } from '@/components/layouts/SectionHeader';
+import { ClouLogo } from '@/components/ui/ClouLogo';
 import { Card } from '@/components/ui/Card';
 import { ScalePressable } from '@/components/ui/ScalePressable';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -72,6 +73,11 @@ export default function HomeScreen() {
         }}
         style={{ backgroundColor: 'transparent' }}
       >
+        {/* Brand Header */}
+        <View style={{ marginBottom: spacing.md }}>
+          <ClouLogo variant="full" height={24} />
+        </View>
+
         {/* Top Header */}
         <View
           style={{

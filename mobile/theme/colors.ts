@@ -1,49 +1,53 @@
 export const colors = {
-  // Main interface
-  background: '#F8FAFC',
+  // 60% Dominant — Backgrounds & Surfaces
+  background: '#EEF4FF',
   surface: '#FFFFFF',
-  surfaceSecondary: '#F1F5F9',
+  surfaceSecondary: '#EAF2FF',
   surfaceElevated: '#FFFFFF',
-  border: '#E2E8F0',
+  brandNavy: '#0B1F4B',
 
-  // Typography
-  textPrimary: '#0F172A',
-  textSecondary: '#475569',
-  textMuted: '#94A3B8',
+  // 30% Secondary — Structure, Typography & Brand Blue
+  border: '#CFE0FF',
+  textPrimary: '#0B1F4B',
+  textSecondary: '#475A7C',
+  textMuted: '#7C93B8',
   textInverse: '#FFFFFF',
-
-  // Neutral accent
   accent: '#2563EB',
-  accentLight: '#DBEAFE',
-  accentDark: '#1D4ED8',
+  accentLight: '#DCE9FF',
+  accentSoft: '#93C5FD',
+  accentDark: '#0B1F4B',
+
+  // 10% Accent — Focal Highlights & Solar Core
+  highlight: '#F97316',
+  highlightSoft: '#FDBA74',
 
   // Weather-based accents
   weather: {
-    sunny: '#F59E0B',
-    cloudy: '#64748B',
-    rainy: '#0EA5E9',
-    stormy: '#6366F1',
-    snowy: '#38BDF8',
-    foggy: '#94A3B8',
-    clearNight: '#818CF8',
-    partlyCloudy: '#FBBF24',
+    sunny: '#F97316',
+    cloudy: '#475A7C',
+    rainy: '#2563EB',
+    stormy: '#0B1F4B',
+    snowy: '#93C5FD',
+    foggy: '#7C93B8',
+    clearNight: '#0B1F4B',
+    partlyCloudy: '#FDBA74',
   },
 
   // Weather information
   status: {
     success: '#16A34A',
-    warning: '#D97706',
+    warning: '#F97316',
     danger: '#DC2626',
-    info: '#0284C7',
+    info: '#2563EB',
   },
 
   // Chart colors
   chart: {
     temperature: '#F97316',
-    rainfall: '#0EA5E9',
+    rainfall: '#2563EB',
     wind: '#14B8A6',
-    humidity: '#3B82F6',
-    uv: '#A855F7',
+    humidity: '#93C5FD',
+    uv: '#FDBA74',
   },
 } as const;
 

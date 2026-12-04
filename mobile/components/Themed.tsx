@@ -1,0 +1,58 @@
+/**
+ * CLOU theme-aware components.
+ */
+
+import {
+  Text as DefaultText,
+  View as DefaultView,
+  type TextProps as NativeTextProps,
+  type ViewProps as NativeViewProps,
+} from 'react-native';
+
+import { useColorScheme } from './useColorScheme';
+import Colors from '@/constants/Colors';
+
+type ThemeProps = {
+  lightColor?: string;
+  darkColor?: string;
+};
+
+export type TextProps = NativeTextProps & ThemeProps;
+export type ViewProps = NativeViewProps & ThemeProps;
+
+export function useThemeColor(
+  props: { light?: string; dark?: string },
+  colorName: keyof typeof Colors.light & keyof typeof Colors.dark
+) {
+  const theme = useColorScheme();
+  const colorFromProps = props[theme];
+
+  return colorFromProps ?? Colors[theme][colorName];
+}
+
+export function Text(props: TextProps) {
+  const { style, lightColor, darkColor, ...otherProps } = props;
+
+  const color = useThemeColor(
+    { light: lightColor, dark: darkColor },
+    'text'
+  );
+
+  return <DefaultText style={[{ color }, style]} {...otherProps} />;
+}
+
+export function View(props: ViewProps) {
+  const { style, lightColor, darkColor, ...otherProps } = props;
+
+  const backgroundColor = useThemeColor(
+    { light: lightColor, dark: darkColor },
+    'background'
+  );
+
+  return (
+    <DefaultView
+      style={[{ backgroundColor }, style]}
+      {...otherProps}
+    />
+  );
+}

@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local wrangler dev only (never commit .dev.vars)
+OPENWEATHER_API_KEY=
+WEATHERAPI_API_KEY=
+GEOAPIFY_API_KEY=
+OPENAQ_API_KEY=
+METNO_USER_AGENT=CLOU Weather App/1.0 (contact: dineshkumarv.pro@gmail.com)
+ENABLE_TOMORROW_DEV=false

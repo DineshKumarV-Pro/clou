@@ -1,0 +1,24 @@
+name = "clou-weather-gateway"
+main = "src/index.ts"
+compatibility_date = "2026-03-01"
+
+[vars]
+ENABLE_TOMORROW_DEV = "false"
+METNO_USER_AGENT = "CLOU Weather App/1.0 (contact: dineshkumarv.pro@gmail.com)"
+
+[cache]
+enabled = true
+
+[observability]
+enabled = false
+
+[observability.traces]
+enabled = false
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 60
+period = 60

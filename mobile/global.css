@@ -1,0 +1,26 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+
+@import "nativewind/theme";
+
+@theme {
+  --color-background: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-surface-secondary: #F1F5F9;
+  --color-border: #E2E8F0;
+
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94A3B8;
+  --color-text-inverse: #FFFFFF;
+
+  --color-accent: #2563EB;
+  --color-accent-light: #DBEAFE;
+  --color-accent-dark: #1D4ED8;
+
+  --color-sunny: #F59E0B;
+  --color-rainy: #0EA5E9;
+  --color-stormy: #6366F1;
+  --color-snowy: #38BDF8;
+}

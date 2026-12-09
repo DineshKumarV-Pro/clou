@@ -1,12 +1,13 @@
 import React from 'react';
-import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 
 export type ClouLogoVariant =
   | 'full'
   | 'reversed'
   | 'monochrome'
   | 'mark'
-  | 'mark-reversed';
+  | 'mark-reversed'
+  | 'mark-monochrome';
 
 interface ClouLogoProps {
   variant?: ClouLogoVariant;
@@ -44,10 +45,25 @@ const PALETTE = {
     core: '#FDBA74',
     text: '#FFFFFF',
   },
+  'mark-monochrome': {
+    outer: '#46547A',
+    inner: '#46547A',
+    core: '#46547A',
+    text: '#46547A',
+  },
 } as const;
 
+const L_PATH = 'M61 0V757H192V0Z';
+const O_PATH =
+  'M327 -12Q247 -12 181.5 25.0Q116 62 77.5 126.0Q39 190 39 272Q39 354 77.5 418.0Q116 482 181.0 519.0Q246 556 327 556Q407 556 472.0 519.0Q537 482 575.5 418.5Q614 355 614 272Q614 190 575.0 126.0Q536 62 471.0 25.0Q406 -12 327 -12ZM327 108Q371 108 404.5 129.0Q438 150 457.5 187.5Q477 225 477 272Q477 320 457.5 356.5Q438 393 404.5 414.5Q371 436 327 436Q282 436 248.0 414.5Q214 393 194.5 356.5Q175 320 175 272Q175 225 194.5 187.5Q214 150 248.0 129.0Q282 108 327 108Z';
+const U_PATH =
+  'M255 -12Q192 -12 145.5 16.0Q99 44 74.5 94.0Q50 144 50 211V544H181V222Q181 188 194.5 162.5Q208 137 233.5 122.5Q259 108 291.0 108.0Q323 108 348.0 122.5Q373 137 387.0 163.0Q401 189 401 225V544H532V0H408V65Q389 32 357 13Q313 -12 255 -12Z';
+
 export function ClouLogo({ variant = 'full', height = 32 }: ClouLogoProps) {
-  const isMarkOnly = variant === 'mark' || variant === 'mark-reversed';
+  const isMarkOnly =
+    variant === 'mark' ||
+    variant === 'mark-reversed' ||
+    variant === 'mark-monochrome';
   const palette = PALETTE[variant];
 
   if (isMarkOnly) {
@@ -83,12 +99,12 @@ export function ClouLogo({ variant = 'full', height = 32 }: ClouLogoProps) {
     );
   }
 
-  const width = Math.round((height * 330) / 134);
+  const width = Math.round((height * 316) / 128);
   return (
     <Svg
       width={width}
       height={height}
-      viewBox="0 18 330 134"
+      viewBox="-4 22 316 128"
       accessibilityRole="image"
       accessibilityLabel="CLOU logo"
     >
@@ -96,7 +112,6 @@ export function ClouLogo({ variant = 'full', height = 32 }: ClouLogoProps) {
         <Path
           d="M91.8 48.6A49.5 49.5 0 1 0 91.8 124.4"
           stroke={palette.outer}
-          strokeLinecap="butt"
         />
         <Path
           d="M76.4 67A25.5 25.5 0 1 0 76.4 106"
@@ -111,16 +126,11 @@ export function ClouLogo({ variant = 'full', height = 32 }: ClouLogoProps) {
         stroke={palette.core}
         strokeWidth={6}
       />
-      <SvgText
-        x={96}
-        y={142}
-        fontWeight="700"
-        fontSize={150}
-        letterSpacing={-3}
-        fill={palette.text}
-      >
-        lou
-      </SvgText>
+      <G fill={palette.text}>
+        <Path transform="translate(98 142) scale(0.15 -0.15)" d={L_PATH} />
+        <Path transform="translate(132.8 142) scale(0.15 -0.15)" d={O_PATH} />
+        <Path transform="translate(227.6 142) scale(0.15 -0.15)" d={U_PATH} />
+      </G>
     </Svg>
   );
 }

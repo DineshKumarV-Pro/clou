@@ -1,143 +1,172 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Text, View, useWindowDimensions } from 'react-native';
 
 import { WeatherConditionIcon } from '@/components/animations/WeatherConditionIcon';
-import { Badge } from '@/components/ui/Badge';
-import { GlassPanel } from '@/components/ui/GlassPanel';
 import { ScalePressable } from '@/components/ui/ScalePressable';
 import { Typography } from '@/components/ui/Typography';
 import { useUnits } from '@/providers/AppProviders';
-import { colors, radius, spacing } from '@/theme';
+import { colors, spacing, typography } from '@/theme';
 import type { ClouWeather } from '@/types/weather';
-import { formatNullableTemp, formatRelativeUpdated } from '@/utils/formatters';
+import { formatNullableSpeed, formatNullableTemp } from '@/utils/formatters';
 
 interface WeatherHeroCardProps {
   weather: ClouWeather;
 }
 
 export function WeatherHeroCard({ weather }: WeatherHeroCardProps) {
-  const { tempUnit, setTempUnit } = useUnits();
-  const { current, metadata } = weather;
+  const { tempUnit, speedUnit, setTempUnit } = useUnits();
+  const { width } = useWindowDimensions();
+  const { current, wind } = weather;
 
-  const freshnessTone =
-    metadata.freshness === 'live'
-      ? 'success'
-      : metadata.freshness === 'cached'
-        ? 'accent'
-        : 'warning';
-
-  const freshnessLabel =
-    metadata.provider === 'sample'
-      ? 'Sample Data'
-      : metadata.freshness === 'live'
-        ? `Live · ${formatRelativeUpdated(metadata.lastUpdatedTimestamp)}`
-        : metadata.freshness === 'cached'
-          ? `Cached · ${formatRelativeUpdated(metadata.lastUpdatedTimestamp)}`
-          : `${metadata.freshness === 'offline' ? 'Offline' : 'Stale'} · ${formatRelativeUpdated(metadata.lastUpdatedTimestamp)}`;
+  const formattedTemp = formatNullableTemp(current.tempC, tempUnit);
+  const numericTemp = formattedTemp.replace(/°$/, '');
+  const isNarrow = width < 360;
+  const tempWidth = width < 390 ? width * 0.58 : 220;
+  const heroFontSize = isNarrow ? 104 : width < 390 ? 120 : 136;
+  const heroLineHeight = isNarrow ? 114 : width < 390 ? 132 : 149;
+  const iconSize = isNarrow ? 72 : width < 390 ? 112 : 128;
+  const windText =
+    wind.speedKmh !== null
+      ? `Wind ${formatNullableSpeed(wind.speedKmh, speedUnit)}${wind.cardinal ? ` ${wind.cardinal}` : ''}`
+      : 'Wind —';
 
   return (
-    <GlassPanel
-      intensity={38}
-      borderRadius={radius['3xl']}
-      style={{
-        padding: spacing['2xl'],
-        elevation: 3,
-        shadowColor: '#0F172A',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.06,
-        shadowRadius: 12,
-      }}
-    >
+    <View style={{ paddingVertical: spacing.xs }}>
       <View
         style={{
           flexDirection: 'row',
-          alignItems: 'center',
+          alignItems: 'flex-end',
           justifyContent: 'space-between',
-          gap: spacing.sm,
+          gap: spacing.xs,
         }}
       >
-        <Badge label={freshnessLabel} tone={freshnessTone} />
-
         <ScalePressable
           haptic="selection"
           onPress={() => setTempUnit(tempUnit === 'C' ? 'F' : 'C')}
-          accessibilityLabel="Toggle temperature unit"
+          accessibilityRole="button"
+          accessibilityLabel={`Current temperature ${formattedTemp} ${tempUnit}. Tap to switch between Celsius and Fahrenheit.`}
           style={{
-            minHeight: 32,
-            paddingHorizontal: 12,
-            borderRadius: radius.full,
-            backgroundColor: colors.surface,
-            borderWidth: 1,
-            borderColor: colors.border,
-            alignItems: 'center',
-            justifyContent: 'center',
+            width: tempWidth,
+            flexShrink: 0,
+            marginLeft: -5,
           }}
         >
-          <Typography variant="caption" color={colors.textPrimary} style={{ fontWeight: '700' }}>
-            °{tempUnit}
-          </Typography>
-        </ScalePressable>
-      </View>
-
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginTop: spacing.lg,
-        }}
-      >
-        <View style={{ flex: 1 }}>
-          <Typography
-            variant="display"
+          <Text
             style={{
-              fontSize: 76,
-              lineHeight: 82,
-              letterSpacing: -2,
+              fontFamily: typography.fontFamily.display,
+              fontSize: heroFontSize,
+              lineHeight: heroLineHeight,
+              fontWeight: '300',
+              letterSpacing: -4,
+              color: colors.textPrimary,
               fontVariant: ['tabular-nums'],
             }}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
           >
-            {formatNullableTemp(current.tempC, tempUnit)}
-          </Typography>
-          <Typography
-            variant="title"
-            style={{ fontSize: 21, marginTop: 2, textTransform: 'capitalize' }}
-          >
-            {current.conditionLabel}
-          </Typography>
-          <Typography variant="caption" color={colors.textSecondary} style={{ marginTop: 4 }}>
-            Feels like {formatNullableTemp(current.feelsLikeC, tempUnit)}
-          </Typography>
-        </View>
+            {numericTemp}
+            {current.tempC !== null ? (
+              <Text style={{ color: colors.highlight }}>°</Text>
+            ) : null}
+          </Text>
+        </ScalePressable>
 
-        <View style={{ paddingRight: 4 }}>
-          <WeatherConditionIcon condition={current.condition} size={84} />
+        <View
+          style={{
+            flex: 1,
+            minWidth: 0,
+            alignItems: 'flex-end',
+            gap: spacing.xs,
+            paddingBottom: isNarrow ? 0 : spacing.sm,
+          }}
+        >
+          <WeatherConditionIcon
+            condition={current.condition}
+            size={iconSize}
+            animated={false}
+          />
+
+          <View
+            style={{
+              flexDirection: isNarrow ? 'column' : 'row',
+              alignItems: isNarrow ? 'stretch' : 'baseline',
+              gap: isNarrow ? 2 : 10,
+              width: isNarrow ? '100%' : undefined,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'baseline',
+                justifyContent: isNarrow ? 'space-between' : 'flex-start',
+                gap: 5,
+              }}
+            >
+              <Typography variant="overline" color={colors.textMuted}>
+                High
+              </Typography>
+              <Typography
+                variant="title"
+                style={{
+                  fontFamily: typography.fontFamily.display,
+                  fontSize: 22,
+                  lineHeight: 26,
+                  fontWeight: '300',
+                  fontVariant: ['tabular-nums'],
+                }}
+              >
+                {formatNullableTemp(current.highC, tempUnit)}
+              </Typography>
+            </View>
+
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'baseline',
+                justifyContent: isNarrow ? 'space-between' : 'flex-start',
+                gap: 5,
+              }}
+            >
+              <Typography variant="overline" color={colors.textMuted}>
+                Low
+              </Typography>
+              <Typography
+                variant="title"
+                style={{
+                  fontFamily: typography.fontFamily.display,
+                  fontSize: 22,
+                  lineHeight: 26,
+                  fontWeight: '300',
+                  fontVariant: ['tabular-nums'],
+                }}
+              >
+                {formatNullableTemp(current.lowC, tempUnit)}
+              </Typography>
+            </View>
+          </View>
         </View>
       </View>
 
-      <View
-        style={{
-          height: 1,
-          backgroundColor: colors.border,
-          marginVertical: spacing.lg,
-        }}
-      />
-
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <Typography variant="caption" color={colors.textSecondary} style={{ fontWeight: '600' }}>
-          High {formatNullableTemp(current.highC, tempUnit)}  ·  Low{' '}
-          {formatNullableTemp(current.lowC, tempUnit)}
+      <View style={{ marginTop: spacing.xs, gap: 2 }}>
+        <Typography
+          variant="heading"
+          style={{
+            fontSize: 22,
+            lineHeight: 28,
+            textTransform: 'capitalize',
+          }}
+        >
+          {current.conditionLabel}
         </Typography>
-        <Typography variant="caption" color={colors.textMuted}>
-          {current.pressureHpa !== null ? `Pressure ${current.pressureHpa} hPa` : 'Pressure —'}
+        <Typography
+          variant="subtext"
+          color={colors.textSecondary}
+          style={{ fontSize: 14, lineHeight: 20, fontVariant: ['tabular-nums'] }}
+        >
+          Feels like {formatNullableTemp(current.feelsLikeC, tempUnit)} · {windText}
         </Typography>
       </View>
-    </GlassPanel>
+    </View>
   );
 }

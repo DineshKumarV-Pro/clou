@@ -1,9 +1,10 @@
 import React from 'react';
 import { View } from 'react-native';
-import { MapPin, Trash2 } from 'lucide-react-native';
+import { Trash2 } from 'lucide-react-native';
 
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
+import { PointDot } from '@/components/ui/PointDot';
 import { ScalePressable } from '@/components/ui/ScalePressable';
 import { Typography } from '@/components/ui/Typography';
 import type { SavedLocationRecord } from '@/database/locationsRepo';
@@ -35,9 +36,12 @@ export function SavedLocationCard({
   });
 
   return (
-    <ScalePressable onPress={() => onSelect(location)}>
+    <ScalePressable
+      onPress={() => onSelect(location)}
+      accessibilityRole="button"
+      accessibilityLabel={`${location.name}, ${weather ? formatNullableTemp(weather.current.tempC, tempUnit) : ''}`}
+    >
       <Card
-        elevated={isActive}
         style={{
           borderWidth: isActive ? 1.5 : 1,
           borderColor: isActive ? colors.accent : colors.border,
@@ -51,25 +55,25 @@ export function SavedLocationCard({
           }}
         >
           <View style={{ flex: 1, gap: 4 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Typography variant="title" style={{ fontSize: 19 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Typography variant="title" style={{ fontSize: 18 }}>
                 {location.name}
               </Typography>
               {location.isCurrent ? (
                 <Badge
                   label="Current"
-                  tone="accent"
-                  icon={<MapPin size={11} color={colors.accentDark} />}
+                  tone="neutral"
+                  icon={<PointDot size={8} strokeWidth={2.5} />}
                 />
               ) : null}
             </View>
 
-            <Typography variant="caption" color={colors.textSecondary}>
+            <Typography variant="subtext" color={colors.textSecondary}>
               {[location.region, location.country].filter(Boolean).join(', ')}
             </Typography>
-            <Typography variant="caption" color={colors.textMuted}>
+            <Typography variant="subtext" color={colors.textMuted}>
               {weather
-                ? `${weather.current.conditionLabel} · H ${formatNullableTemp(weather.current.highC, tempUnit)} / L ${formatNullableTemp(weather.current.lowC, tempUnit)}`
+                ? `${weather.current.conditionLabel} · H ${formatNullableTemp(weather.current.highC, tempUnit)} · L ${formatNullableTemp(weather.current.lowC, tempUnit)}`
                 : `${location.lat.toFixed(2)}, ${location.lon.toFixed(2)}`}
             </Typography>
           </View>
@@ -77,7 +81,11 @@ export function SavedLocationCard({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
             <Typography
               variant="heading"
-              style={{ fontSize: 32, fontVariant: ['tabular-nums'] }}
+              style={{
+                fontSize: 32,
+                fontWeight: '300',
+                fontVariant: ['tabular-nums'],
+              }}
             >
               {weather ? formatNullableTemp(weather.current.tempC, tempUnit) : '—'}
             </Typography>

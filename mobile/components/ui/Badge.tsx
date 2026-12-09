@@ -4,7 +4,7 @@ import { View, type ViewProps } from 'react-native';
 import { Typography } from '@/components/ui/Typography';
 import { colors, radius } from '@/theme';
 
-type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
+type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'offline';
 
 interface BadgeProps extends ViewProps {
   label: string;
@@ -15,28 +15,33 @@ interface BadgeProps extends ViewProps {
 const toneMap: Record<BadgeTone, { bg: string; text: string; border: string }> = {
   neutral: {
     bg: colors.surfaceSecondary,
-    text: colors.textSecondary,
-    border: colors.border,
+    text: colors.textPrimary,
+    border: 'transparent',
   },
   accent: {
     bg: colors.accentLight,
-    text: colors.accentDark,
-    border: '#BFDBFE',
+    text: colors.textPrimary,
+    border: colors.border,
   },
   success: {
     bg: '#DCFCE7',
-    text: '#15803D',
-    border: '#BBF7D0',
+    text: '#166534',
+    border: 'transparent',
   },
   warning: {
     bg: '#FEF3C7',
-    text: '#B45309',
-    border: '#FDE68A',
+    text: '#92400E',
+    border: 'transparent',
   },
   danger: {
     bg: '#FEE2E2',
     text: '#B91C1C',
-    border: '#FECACA',
+    border: 'transparent',
+  },
+  offline: {
+    bg: colors.textPrimary,
+    text: colors.textInverse,
+    border: 'transparent',
   },
 };
 
@@ -50,13 +55,13 @@ export function Badge({ label, tone = 'neutral', icon, style, ...props }: BadgeP
         {
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 5,
+          gap: 6,
           alignSelf: 'flex-start',
-          paddingHorizontal: 10,
-          paddingVertical: 4,
-          borderRadius: radius.full,
+          height: 28,
+          paddingHorizontal: 12,
+          borderRadius: 14,
           backgroundColor: palette.bg,
-          borderWidth: 1,
+          borderWidth: palette.border === 'transparent' ? 0 : 1,
           borderColor: palette.border,
         },
         style,

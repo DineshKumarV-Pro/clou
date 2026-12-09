@@ -132,10 +132,8 @@ export function LocationSearchSheet({
           gap: spacing.sm,
           backgroundColor: colors.surfaceSecondary,
           borderRadius: radius.xl,
-          borderWidth: 1,
-          borderColor: colors.border,
-          paddingHorizontal: spacing.md,
-          minHeight: 48,
+          paddingHorizontal: spacing.lg,
+          height: 52,
           marginBottom: spacing.md,
         }}
       >

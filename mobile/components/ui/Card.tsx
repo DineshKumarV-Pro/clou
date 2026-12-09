@@ -27,11 +27,11 @@ export function Card({
           borderColor: colors.border,
           ...(elevated
             ? {
-                elevation: 3,
-                shadowColor: '#000000',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.06,
-                shadowRadius: 8,
+                elevation: 4,
+                shadowColor: colors.brandNavy,
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.14,
+                shadowRadius: 24,
               }
             : {}),
         },

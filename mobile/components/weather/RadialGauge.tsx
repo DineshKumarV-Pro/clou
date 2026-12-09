@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
 
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
@@ -22,56 +22,87 @@ export function RadialGauge({
   accentColor,
 }: RadialGaugeProps) {
   const clamped = Math.max(0, Math.min(1, progress));
-  const width = 112;
-  const height = 68;
-  const strokeWidth = 9;
-  const r = 44;
-  const cx = width / 2;
-  const cy = 58;
-  const circumference = Math.PI * r;
-  const dashOffset = circumference * (1 - clamped);
+  const size = 88;
+  const strokeWidth = 8;
+  const r = 34;
+  const cx = size / 2;
+  const cy = size / 2;
+  const circumference = 2 * Math.PI * r;
+  const dashLength = circumference * clamped;
 
-  const arcPath = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`;
+  // Endpoint of progress arc starting at -90deg (12 o'clock)
+  const angleRad = (-90 + clamped * 360) * (Math.PI / 180);
+  const pointX = cx + r * Math.cos(angleRad);
+  const pointY = cy + r * Math.sin(angleRad);
 
   return (
-    <Card style={{ flex: 1 }}>
-      <Typography variant="caption" color={colors.textSecondary}>
-        {title.toUpperCase()}
+    <Card
+      style={{ flex: 1 }}
+      accessibilityLabel={`${title}: ${valueLabel}. ${subtitle}`}
+    >
+      <Typography variant="overline" color={colors.textMuted}>
+        {title}
       </Typography>
 
-      <View style={{ alignItems: 'center', marginTop: spacing.sm }}>
-        <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-          <Path
-            d={arcPath}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing.md,
+          marginTop: spacing.sm,
+        }}
+      >
+        <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+          <Circle
+            cx={cx}
+            cy={cy}
+            r={r}
+            fill="none"
             stroke={colors.surfaceSecondary}
             strokeWidth={strokeWidth}
-            strokeLinecap="round"
-            fill="none"
           />
-          <Path
-            d={arcPath}
+          <Circle
+            cx={cx}
+            cy={cy}
+            r={r}
+            fill="none"
             stroke={accentColor}
             strokeWidth={strokeWidth}
             strokeLinecap="round"
-            strokeDasharray={`${circumference} ${circumference}`}
-            strokeDashoffset={dashOffset}
-            fill="none"
+            strokeDasharray={`${dashLength} ${circumference}`}
+            transform={`rotate(-90 ${cx} ${cy})`}
+          />
+          <Circle
+            cx={pointX}
+            cy={pointY}
+            r={5.5}
+            fill={colors.surface}
+            stroke={colors.highlight}
+            strokeWidth={3.5}
           />
         </Svg>
 
-        <Typography
-          variant="title"
-          style={{ fontSize: 22, marginTop: -18 }}
-        >
-          {valueLabel}
-        </Typography>
-        <Typography
-          variant="caption"
-          color={colors.textSecondary}
-          style={{ marginTop: 4 }}
-        >
-          {subtitle}
-        </Typography>
+        <View style={{ flex: 1 }}>
+          <Typography
+            variant="heading"
+            style={{
+              fontSize: 30,
+              lineHeight: 34,
+              fontWeight: '300',
+              fontVariant: ['tabular-nums'],
+            }}
+          >
+            {valueLabel}
+          </Typography>
+          <Typography
+            variant="subtext"
+            color={colors.textSecondary}
+            style={{ marginTop: 2 }}
+            numberOfLines={2}
+          >
+            {subtitle}
+          </Typography>
+        </View>
       </View>
     </Card>
   );

@@ -1,7 +1,8 @@
 import React from 'react';
 import { View } from 'react-native';
-import Svg, { Circle, Line, Polygon, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
+import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { Typography } from '@/components/ui/Typography';
 import { useUnits } from '@/providers/AppProviders';
@@ -21,15 +22,17 @@ export function WindCompass({
   cardinal,
 }: WindCompassProps) {
   const { formatSpeed } = useUnits();
-  const size = 104;
+  const size = 112;
   const cx = size / 2;
   const cy = size / 2;
-  const r = 42;
 
   return (
-    <Card style={{ flex: 1 }}>
-      <Typography variant="caption" color={colors.textSecondary}>
-        WIND
+    <Card
+      style={{ flex: 1 }}
+      accessibilityLabel={`Wind ${formatSpeed(speedKmh)} from ${cardinal}, gusts ${formatSpeed(gustKmh)}`}
+    >
+      <Typography variant="overline" color={colors.textMuted}>
+        Wind
       </Typography>
 
       <View
@@ -37,79 +40,103 @@ export function WindCompass({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginTop: spacing.md,
-          gap: spacing.sm,
+          marginTop: spacing.sm,
+          gap: spacing.md,
         }}
       >
-        <View style={{ flex: 1 }}>
-          <Typography variant="title" style={{ fontSize: 22 }}>
-            {formatSpeed(speedKmh)}
-          </Typography>
-          <Typography
-            variant="caption"
-            color={colors.textSecondary}
-            style={{ marginTop: 4 }}
-          >
-            From {cardinal} ({degrees}°)
-          </Typography>
-          <Typography
-            variant="caption"
-            color={colors.textMuted}
-            style={{ marginTop: 2 }}
-          >
-            Gusts {formatSpeed(gustKmh)}
-          </Typography>
-        </View>
-
         <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
           <Circle
             cx={cx}
             cy={cy}
-            r={r}
-            stroke={colors.border}
-            strokeWidth={1.5}
-            fill={colors.surfaceSecondary}
-          />
-          <Circle
-            cx={cx}
-            cy={cy}
-            r={r - 10}
-            stroke={colors.border}
-            strokeWidth={1}
-            strokeDasharray="2 4"
+            r={38}
             fill="none"
+            stroke={colors.textSecondary}
+            strokeWidth={4}
+            strokeDasharray="2 8.47"
           />
 
-          <SvgText x={cx} y={16} fontSize={9} fontWeight="700" fill={colors.textSecondary} textAnchor="middle">
+          <SvgText
+            x={cx}
+            y={13}
+            fontSize={10}
+            fontWeight="600"
+            fill={colors.textMuted}
+            textAnchor="middle"
+          >
             N
           </SvgText>
-          <SvgText x={cx} y={size - 9} fontSize={9} fontWeight="600" fill={colors.textMuted} textAnchor="middle">
-            S
-          </SvgText>
-          <SvgText x={11} y={cy + 3} fontSize={9} fontWeight="600" fill={colors.textMuted} textAnchor="middle">
-            W
-          </SvgText>
-          <SvgText x={size - 11} y={cy + 3} fontSize={9} fontWeight="600" fill={colors.textMuted} textAnchor="middle">
+          <SvgText
+            x={104}
+            y={60}
+            fontSize={10}
+            fontWeight="600"
+            fill={colors.textMuted}
+            textAnchor="middle"
+          >
             E
           </SvgText>
+          <SvgText
+            x={cx}
+            y={107}
+            fontSize={10}
+            fontWeight="600"
+            fill={colors.textMuted}
+            textAnchor="middle"
+          >
+            S
+          </SvgText>
+          <SvgText
+            x={8}
+            y={60}
+            fontSize={10}
+            fontWeight="600"
+            fill={colors.textMuted}
+            textAnchor="middle"
+          >
+            W
+          </SvgText>
 
-          <Line
-            x1={cx}
-            y1={cy}
-            x2={cx}
-            y2={cy - 24}
-            stroke={colors.chart.wind}
-            strokeWidth={2.5}
-            strokeLinecap="round"
-            transform={`rotate(${degrees}, ${cx}, ${cy})`}
-          />
-          <Polygon
-            points={`${cx},${cy - 29} ${cx - 4},${cy - 20} ${cx + 4},${cy - 20}`}
-            fill={colors.chart.wind}
-            transform={`rotate(${degrees}, ${cx}, ${cy})`}
-          />
-          <Circle cx={cx} cy={cy} r={4} fill={colors.surface} stroke={colors.chart.wind} strokeWidth={2} />
+          <G transform={`translate(${cx} ${cy}) rotate(${degrees})`}>
+            <Path
+              d="M0 -24L9 -4L0 -10L-9 -4Z"
+              fill={colors.textPrimary}
+            />
+            <Circle
+              cx={0}
+              cy={-28}
+              r={4.5}
+              fill={colors.surface}
+              stroke={colors.highlight}
+              strokeWidth={3}
+            />
+          </G>
         </Svg>
+
+        <View style={{ flex: 1, alignItems: 'flex-start' }}>
+          <Typography
+            variant="heading"
+            style={{
+              fontSize: 34,
+              lineHeight: 38,
+              fontWeight: '300',
+              fontVariant: ['tabular-nums'],
+            }}
+          >
+            {formatSpeed(speedKmh)}
+          </Typography>
+          <Typography
+            variant="subtext"
+            color={colors.textSecondary}
+            style={{ marginTop: 2 }}
+          >
+            From {cardinal} · {degrees}°
+          </Typography>
+          <Badge
+            label={`Gusts ${formatSpeed(gustKmh)}`}
+            tone="neutral"
+            style={{ marginTop: spacing.sm }}
+          />
+        </View>
       </View>
     </Card>
   );

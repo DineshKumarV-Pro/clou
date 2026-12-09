@@ -16,10 +16,10 @@ export const radius = {
   none: 0,
   sm: 8,
   md: 12,
-  lg: 16,
-  xl: 20,
-  '2xl': 24,
-  '3xl': 32,
+  lg: 14,
+  xl: 16,
+  '2xl': 20,
+  '3xl': 28,
   full: 999,
 } as const;
 

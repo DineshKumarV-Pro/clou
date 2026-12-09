@@ -50,13 +50,22 @@ export function TemperatureCurveChart({
     return {
       value,
       label,
-      dataPointText: `${value}°`,
     };
   });
 
   const values = points.map((p) => p.value);
   const minVal = Math.min(...values);
   const maxVal = Math.max(...values);
+  const chartPoints = points.map((point, idx) => ({
+    ...point,
+    dataPointText:
+      idx === 0 ||
+      idx === points.length - 1 ||
+      point.value === minVal ||
+      point.value === maxVal
+        ? `${point.value}°`
+        : '',
+  }));
 
   return (
     <Card>
@@ -68,12 +77,30 @@ export function TemperatureCurveChart({
           marginBottom: spacing.md,
         }}
       >
-        <Typography variant="title" style={{ fontSize: 17 }}>
-          {title}
-        </Typography>
-        <Typography variant="caption" color={colors.textMuted}>
-          {minVal}° – {maxVal}°{tempUnit}
-        </Typography>
+        <View style={{ gap: 2 }}>
+          <Typography variant="title" style={{ fontSize: 17 }}>
+            {title}
+          </Typography>
+          <Typography variant="caption" color={colors.textMuted}>
+            Next {validSlots.length} hours
+          </Typography>
+        </View>
+        <View
+          style={{
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: colors.surfaceSecondary,
+          }}
+        >
+          <Typography
+            variant="subtext"
+            color={colors.textPrimary}
+            style={{ fontWeight: '600', fontVariant: ['tabular-nums'] }}
+          >
+            {minVal}° – {maxVal}°{tempUnit}
+          </Typography>
+        </View>
       </View>
 
       <View
@@ -83,21 +110,21 @@ export function TemperatureCurveChart({
         }}
       >
         <LineChart
-          data={points}
+          data={chartPoints}
           curved
           areaChart
           height={155}
           width={chartWidth}
           spacing={Math.max(40, Math.floor((chartWidth - 36) / Math.max(1, points.length - 1)))}
           initialSpacing={16}
-          color={colors.chart.temperature}
-          thickness={3}
-          startFillColor={colors.chart.temperature}
+          color={colors.accent}
+          thickness={2.5}
+          startFillColor={colors.accent}
           endFillColor={colors.surface}
-          startOpacity={0.22}
-          endOpacity={0.02}
+          startOpacity={0.14}
+          endOpacity={0}
           hideDataPoints={false}
-          dataPointsColor={colors.chart.temperature}
+          dataPointsColor={colors.highlight}
           dataPointsRadius={4}
           textColor1={colors.textPrimary}
           textShiftY={-8}
@@ -110,9 +137,9 @@ export function TemperatureCurveChart({
           yAxisThickness={0}
           xAxisThickness={1}
           xAxisColor={colors.border}
-          rulesColor={colors.surfaceSecondary}
+          rulesColor={colors.border}
           xAxisLabelTextStyle={{
-            color: colors.textSecondary,
+            color: colors.textMuted,
             fontSize: 11,
           }}
           pointerConfig={{

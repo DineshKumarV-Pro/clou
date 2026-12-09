@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { format } from 'date-fns';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronDown, ChevronUp, Droplets, Sun, Wind } from 'lucide-react-native';
 
 import { WeatherConditionIcon } from '@/components/animations/WeatherConditionIcon';
 import { Card } from '@/components/ui/Card';
+import { PointDot } from '@/components/ui/PointDot';
 import { ScalePressable } from '@/components/ui/ScalePressable';
 import { Typography } from '@/components/ui/Typography';
 import { useUnits } from '@/providers/AppProviders';
@@ -80,26 +80,35 @@ export function DailyForecastRow({
         <View
           style={{
             flex: 1,
-            height: 6,
-            borderRadius: radius.full,
+            height: 8,
+            borderRadius: 4,
             backgroundColor: colors.surfaceSecondary,
-            overflow: 'hidden',
             position: 'relative',
+            justifyContent: 'center',
           }}
         >
-          <LinearGradient
-            colors={['#38BDF8', '#F59E0B']}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
+          <View
             style={{
               position: 'absolute',
               top: 0,
               bottom: 0,
               left: `${leftPct}%`,
               width: `${Math.min(100 - leftPct, widthPct)}%`,
-              borderRadius: radius.full,
+              borderRadius: 4,
+              backgroundColor: colors.accent,
             }}
           />
+          {index === 0 ? (
+            <PointDot
+              size={12}
+              strokeWidth={3.5}
+              style={{
+                position: 'absolute',
+                left: `${Math.min(92, leftPct + Math.min(100 - leftPct, widthPct) * 0.6)}%`,
+                marginLeft: -6,
+              }}
+            />
+          ) : null}
         </View>
 
         <Typography

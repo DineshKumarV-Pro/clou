@@ -7,7 +7,7 @@ import {
 
 import { colors, radius, spacing, typography } from '@/theme';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline';
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'tertiary';
 
 type ButtonProps = PressableProps & {
   title: string;
@@ -35,7 +35,9 @@ export function Button({
   const textColor =
     variant === 'primary'
       ? colors.textInverse
-      : colors.textPrimary;
+      : variant === 'tertiary'
+        ? colors.accent
+        : colors.textPrimary;
 
   const borderColor =
     variant === 'outline' ? colors.border : 'transparent';
@@ -45,21 +47,23 @@ export function Button({
       {...props}
       disabled={isDisabled}
       style={(state) => {
-  const customStyle =
-    typeof style === 'function' ? style(state) : style;
+        const customStyle =
+          typeof style === 'function' ? style(state) : style;
 
-  const { pressed } = state;
+        const { pressed } = state;
         return [
           {
             minHeight: 48,
             paddingHorizontal: spacing.xl,
             borderRadius: radius.lg,
-            backgroundColor,
+            backgroundColor:
+              pressed && variant === 'primary' ? colors.accentDark : backgroundColor,
             borderWidth: variant === 'outline' ? 1 : 0,
             borderColor,
             alignItems: 'center',
             justifyContent: 'center',
-            opacity: isDisabled ? 0.5 : pressed ? 0.8 : 1,
+            opacity: isDisabled ? 0.4 : pressed ? 0.9 : 1,
+            transform: [{ scale: pressed && !isDisabled ? 0.98 : 1 }],
             flexDirection: 'row',
           },
           customStyle,
@@ -71,6 +75,7 @@ export function Button({
       ) : (
         <Text
           style={{
+            fontFamily: typography.fontFamily.semibold,
             color: textColor,
             fontSize: typography.fontSize.md,
             fontWeight: typography.fontWeight.semibold,

@@ -17,6 +17,7 @@ export function formatNullableSpeed(
   unit: SpeedUnit = 'kmh'
 ): string {
   if (kmh === null || !Number.isFinite(kmh)) return '—';
+  if (unit === 'ms') return `${Math.round(kmh / 3.6)} m/s`;
   const val = unit === 'kmh' ? kmh : kmhToMph(kmh);
   return `${Math.round(val)} ${unit === 'kmh' ? 'km/h' : 'mph'}`;
 }

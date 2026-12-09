@@ -1,43 +1,62 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import { format } from 'date-fns';
 import { useRouter } from 'expo-router';
-import { Eye, Gauge, MapPin } from 'lucide-react-native';
+import {
+  Bell,
+  ChevronDown,
+  ChevronRight,
+  MapPin,
+  MoreVertical,
+  Search,
+} from 'lucide-react-native';
 
-import { AtmosphericBackdrop } from '@/components/animations/AtmosphericBackdrop';
-import { TemperatureCurveChart } from '@/components/charts/TemperatureCurveChart';
-import { AttributionFooter } from '@/components/layouts/AttributionFooter';
 import { ScreenContainer } from '@/components/layouts/ScreenContainer';
-import { SectionHeader } from '@/components/layouts/SectionHeader';
-import { ClouLogo } from '@/components/ui/ClouLogo';
+import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Card } from '@/components/ui/Card';
+import { PointDot } from '@/components/ui/PointDot';
 import { ScalePressable } from '@/components/ui/ScalePressable';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Typography } from '@/components/ui/Typography';
-import { AQIScaleBar } from '@/components/weather/AQIScaleBar';
-import { MoonPhaseDisc } from '@/components/weather/MoonPhaseDisc';
-import { RadialGauge } from '@/components/weather/RadialGauge';
-import { SunPathArc } from '@/components/weather/SunPathArc';
-import { WindCompass } from '@/components/weather/WindCompass';
-import { AlertBanner } from '@/features/alerts/AlertBanner';
+import { OfflineFirstView } from '@/features/current-weather/OfflineFirstView';
+import { TodayBentoGrid } from '@/features/current-weather/TodayBentoGrid';
+import { TodayInsightsAndMore } from '@/features/current-weather/TodayInsightsAndMore';
+import { TodayWeatherDetails } from '@/features/current-weather/TodayWeatherDetails';
 import { WeatherHeroCard } from '@/features/current-weather/WeatherHeroCard';
 import { HourlyStrip } from '@/features/forecast/HourlyStrip';
+import { LocationSearchSheet } from '@/features/locations/LocationSearchSheet';
+import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { useWeather } from '@/hooks/useWeather';
-import { useActiveLocation, useUnits } from '@/providers/AppProviders';
+import { useActiveLocation, usePreferences } from '@/providers/AppProviders';
 import { colors, radius, spacing } from '@/theme';
-import { formatNullableDistanceKm, formatNullableTemp } from '@/utils/formatters';
 
-function formatSunTime(isoOrText: string | null): string {
-  if (!isoOrText) return '—';
-  const parsed = new Date(isoOrText);
-  if (Number.isNaN(parsed.getTime())) return isoOrText;
-  return format(parsed, 'hh:mm a');
+function formatTimeOrUnavailable(
+  value: string | null,
+  timeFormat: '12h' | '24h',
+): string {
+  if (!value) return 'unavailable';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'unavailable';
+  const time = format(date, timeFormat === '24h' ? 'HH:mm' : 'h:mm a');
+  return timeFormat === '24h' ? time : time.toLowerCase();
 }
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { activeLocation } = useActiveLocation();
-  const { tempUnit } = useUnits();
+  const {
+    activeLocation,
+    savedLocations,
+    addSavedLocation,
+    setActiveLocation,
+  } = useActiveLocation();
+  const { preferences } = usePreferences();
+  const { isOffline } = useNetworkStatus();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [metricDetail, setMetricDetail] = useState<
+    'aqi' | 'uv' | 'sunmoon' | null
+  >(null);
 
   const { data: weather, isLoading, isRefetching, refetch } = useWeather({
     lat: activeLocation.lat,
@@ -60,196 +79,296 @@ export default function HomeScreen() {
     );
   }
 
-  const primaryAlert = weather.alerts[0];
+  if (isOffline && weather.metadata.provider === 'sample') {
+    return (
+      <OfflineFirstView
+        locationName={activeLocation.name}
+        onRetry={() => {
+          refetch();
+        }}
+      />
+    );
+  }
+
+  const alertCount = weather.alerts.length;
+  const updatedDate = new Date(weather.metadata.lastUpdatedTimestamp);
+  const updatedTimeText = Number.isNaN(updatedDate.getTime())
+    ? 'JUST NOW'
+    : format(
+        updatedDate,
+        preferences.timeFormat === '24h' ? 'HH:mm' : 'h:mm a'
+      ).toUpperCase();
+  const freshnessPrefix =
+    weather.metadata.provider === 'sample'
+      ? 'SAMPLE'
+      : weather.metadata.freshness.toUpperCase();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <AtmosphericBackdrop condition={weather.current.condition} height={320} />
-
       <ScreenContainer
         refreshing={isRefetching}
         onRefresh={() => {
           refetch();
         }}
-        style={{ backgroundColor: 'transparent' }}
       >
-        {/* Brand Header */}
-        <View style={{ marginBottom: spacing.md }}>
-          <ClouLogo variant="full" height={24} />
-        </View>
-
         {/* Top Header */}
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: spacing.lg,
-          }}
-        >
-          <View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <MapPin size={16} color={colors.accent} />
-              <Typography variant="heading" style={{ fontSize: 26 }}>
+        <View style={{ gap: 2, marginBottom: spacing.md }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: spacing.sm,
+            }}
+          >
+            <ScalePressable
+              haptic="selection"
+              onPress={() => router.push('/(tabs)/locations')}
+              accessibilityRole="button"
+              accessibilityLabel={`Active place ${weather.location.name}. Tap to switch.`}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                minHeight: 48,
+                paddingHorizontal: 16,
+                borderRadius: radius.full,
+                backgroundColor: colors.surface,
+                borderWidth: 1,
+                borderColor: colors.border,
+                boxShadow: '0px 1px 3px rgba(11, 31, 75, 0.08)',
+              }}
+            >
+              <MapPin size={17} color={colors.textPrimary} />
+              <Typography
+                variant="body"
+                color={colors.textPrimary}
+                style={{ fontWeight: '600', fontSize: 16 }}
+              >
                 {weather.location.name}
               </Typography>
+              <ChevronDown size={16} color={colors.textPrimary} />
+            </ScalePressable>
+
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <ScalePressable
+                haptic="selection"
+                onPress={() => setSearchOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Search place"
+                style={{
+                  width: 44,
+                  height: 44,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Search size={21} color={colors.textPrimary} />
+              </ScalePressable>
+
+              <ScalePressable
+                haptic="selection"
+                onPress={() => setAlertsOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  alertCount > 0 ? `${alertCount} weather alerts` : 'No active alerts'
+                }
+                style={{
+                  width: 44,
+                  height: 44,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  position: 'relative',
+                }}
+              >
+                <Bell size={21} color={colors.textPrimary} />
+              </ScalePressable>
+
+              <ScalePressable
+                haptic="selection"
+                onPress={() => router.push('/(tabs)/settings')}
+                accessibilityRole="button"
+                accessibilityLabel="Open settings"
+                style={{
+                  width: 44,
+                  height: 44,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <MoreVertical size={20} color={colors.textPrimary} />
+              </ScalePressable>
             </View>
-            <Typography variant="caption" color={colors.textSecondary}>
-              {[weather.location.region, weather.location.country]
-                .filter(Boolean)
-                .join(', ') || `${weather.location.lat.toFixed(2)}, ${weather.location.lon.toFixed(2)}`}
-            </Typography>
           </View>
 
           <ScalePressable
             haptic="selection"
-            onPress={() => router.push('/(tabs)/locations')}
-            accessibilityLabel="Switch location"
+            onPress={() => setSourcesOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`${freshnessPrefix}, updated ${updatedTimeText}. Tap for sources.`}
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: radius.full,
-              backgroundColor: colors.surface,
-              borderWidth: 1,
-              borderColor: colors.border,
+              flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'center',
+              gap: 8,
+              alignSelf: 'flex-start',
+              minHeight: 44,
+              marginLeft: 2,
             }}
           >
-            <MapPin size={20} color={colors.accent} />
+            <PointDot size={10} strokeWidth={3} />
+            <Typography
+              variant="overline"
+              color={colors.textSecondary}
+              style={{ fontSize: 11, letterSpacing: 0.9 }}
+            >
+              {freshnessPrefix} · UPDATED {updatedTimeText}
+            </Typography>
+            <ChevronRight size={14} color={colors.textSecondary} />
           </ScalePressable>
         </View>
 
-        {/* Hero */}
-        <View style={{ gap: spacing.lg }}>
+        <View>
           <WeatherHeroCard weather={weather} />
+        </View>
 
-          {primaryAlert ? (
-            <AlertBanner
-              title={primaryAlert.title}
-              severity={primaryAlert.severity === 'warning' ? 'warning' : 'advisory'}
-              description={primaryAlert.description}
-              validUntil={primaryAlert.validUntil ?? 'See advisory'}
-            />
-          ) : null}
-
-          {/* Hourly Strip */}
+        <View style={{ paddingTop: spacing.lg, gap: spacing.md }}>
           {weather.hourly.length > 0 ? (
-            <View>
-              <SectionHeader
-                title="Hourly forecast"
-                actionLabel="Full forecast"
-                onActionPress={() => router.push('/(tabs)/forecast')}
-              />
-              <HourlyStrip data={weather.hourly} />
-            </View>
+            <HourlyStrip
+              data={weather.hourly}
+              variant="home"
+              onOpenForecast={() => router.push('/(tabs)/forecast')}
+            />
           ) : null}
 
-          {/* Temperature Curve */}
-          <TemperatureCurveChart data={weather.hourly} />
+          <TodayBentoGrid
+            weather={weather}
+            onPressAqi={() => setMetricDetail('aqi')}
+            onPressUv={() => setMetricDetail('uv')}
+          />
 
-          {/* Telemetry Bento Grid */}
-          <View style={{ gap: spacing.md }}>
-            <SectionHeader title="Atmospheric details" />
+          <TodayInsightsAndMore
+            weather={weather}
+            onOpenForecast={() => router.push('/(tabs)/forecast')}
+          />
 
-            <View style={{ flexDirection: 'row', gap: spacing.md }}>
-              <RadialGauge
-                title="Humidity"
-                valueLabel={
-                  weather.current.humidityPct !== null
-                    ? `${Math.round(weather.current.humidityPct)}%`
-                    : '—'
-                }
-                subtitle={`Dew point ${formatNullableTemp(weather.current.dewPointC, tempUnit)}`}
-                progress={(weather.current.humidityPct ?? 0) / 100}
-                accentColor={colors.chart.humidity}
-              />
-              <RadialGauge
-                title="UV Index"
-                valueLabel={
-                  weather.current.uvIndex !== null
-                    ? `${weather.current.uvIndex}`
-                    : '—'
-                }
-                subtitle={
-                  weather.current.uvIndex === null
-                    ? 'Unavailable'
-                    : weather.current.uvIndex >= 6
-                      ? 'High · SPF 30+'
-                      : 'Moderate'
-                }
-                progress={(weather.current.uvIndex ?? 0) / 11}
-                accentColor={colors.chart.uv}
-              />
-            </View>
-
-            <WindCompass
-              speedKmh={weather.wind.speedKmh ?? 0}
-              gustKmh={weather.wind.gustKmh ?? weather.wind.speedKmh ?? 0}
-              degrees={weather.wind.degrees ?? 0}
-              cardinal={weather.wind.cardinal ?? '—'}
-            />
-
-            <View style={{ flexDirection: 'row', gap: spacing.md }}>
-              <Card style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Eye size={16} color={colors.accent} />
-                  <Typography variant="caption" color={colors.textSecondary}>
-                    VISIBILITY
-                  </Typography>
-                </View>
-                <Typography variant="title" style={{ fontSize: 22, marginTop: spacing.sm }}>
-                  {formatNullableDistanceKm(weather.current.visibilityKm)}
-                </Typography>
-                <Typography variant="caption" color={colors.textMuted} style={{ marginTop: 2 }}>
-                  Surface visibility
-                </Typography>
-              </Card>
-
-              <Card style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Gauge size={16} color={colors.accent} />
-                  <Typography variant="caption" color={colors.textSecondary}>
-                    PRESSURE
-                  </Typography>
-                </View>
-                <Typography variant="title" style={{ fontSize: 22, marginTop: spacing.sm }}>
-                  {weather.current.pressureHpa !== null
-                    ? `${weather.current.pressureHpa}`
-                    : '—'}
-                </Typography>
-                <Typography variant="caption" color={colors.textMuted} style={{ marginTop: 2 }}>
-                  {weather.current.pressureHpa !== null ? 'hPa' : 'Unavailable'}
-                </Typography>
-              </Card>
-            </View>
-
-            {weather.airQuality && weather.airQuality.aqi !== null ? (
-              <AQIScaleBar
-                aqi={weather.airQuality.aqi}
-                category={weather.airQuality.category ?? 'Measured'}
-                pm25={weather.airQuality.pm25 ?? 0}
-                pm10={weather.airQuality.pm10 ?? 0}
-              />
-            ) : null}
-
-            <SunPathArc
-              sunrise={formatSunTime(weather.sun.sunrise)}
-              sunset={formatSunTime(weather.sun.sunset)}
-              progress={weather.sun.daylightProgress ?? 0.5}
-            />
-
-            <MoonPhaseDisc
-              phase={weather.moon.phase}
-              illumination={weather.moon.illuminationPct}
-              moonrise={weather.moon.moonrise ?? '—'}
-              moonset={weather.moon.moonset ?? '—'}
-            />
-          </View>
-
-          <AttributionFooter attributions={weather.metadata.attributions} />
+          <TodayWeatherDetails
+            weather={weather}
+            onOpenSunMoon={() => setMetricDetail('sunmoon')}
+          />
         </View>
       </ScreenContainer>
+
+      <LocationSearchSheet
+        visible={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        existingIds={savedLocations.map((l) => l.id)}
+        onAddLocation={async (loc) => {
+          await addSavedLocation(loc);
+          setActiveLocation({ ...loc, sortOrder: 0, createdAtMs: Date.now() });
+        }}
+      />
+
+      <BottomSheet
+        visible={alertsOpen}
+        onClose={() => setAlertsOpen(false)}
+        title="Weather alerts"
+      >
+        {weather.alerts.length > 0 ? (
+          <View style={{ gap: spacing.md }}>
+            {weather.alerts.map((al) => (
+              <Card key={al.id} style={{ gap: 4 }}>
+                <Typography variant="overline" color={colors.highlightText}>
+                  {al.severity}
+                </Typography>
+                <Typography variant="title" style={{ fontSize: 17 }}>
+                  {al.title}
+                </Typography>
+                <Typography variant="subtext" color={colors.textSecondary}>
+                  {al.description}
+                </Typography>
+              </Card>
+            ))}
+          </View>
+        ) : (
+          <Typography variant="body" color={colors.textSecondary}>
+            No active weather alerts for {weather.location.name}.
+          </Typography>
+        )}
+      </BottomSheet>
+
+      <BottomSheet
+        visible={sourcesOpen}
+        onClose={() => setSourcesOpen(false)}
+        title="Data and sources"
+      >
+        <View style={{ gap: spacing.md }}>
+          {weather.metadata.attributions.map((attr) => (
+            <View
+              key={attr.provider}
+              style={{
+                paddingVertical: spacing.sm,
+                borderBottomWidth: 1,
+                borderBottomColor: colors.border,
+                gap: 2,
+              }}
+            >
+              <Typography variant="overline" color={colors.textMuted}>
+                {attr.provider}
+              </Typography>
+              <Typography variant="body">{attr.text}</Typography>
+            </View>
+          ))}
+        </View>
+      </BottomSheet>
+
+      <BottomSheet
+        visible={metricDetail !== null}
+        onClose={() => setMetricDetail(null)}
+        title={
+          metricDetail === 'aqi'
+            ? 'Air quality'
+            : metricDetail === 'uv'
+              ? 'UV index'
+              : 'Sun and moon'
+        }
+      >
+        {metricDetail === 'aqi' ? (
+          <View style={{ gap: spacing.sm }}>
+            <Typography variant="body">
+              {weather.airQuality?.aqi != null
+                ? `AQI ${Math.round(weather.airQuality.aqi)} · ${weather.airQuality.category ?? 'Measured'}`
+                : 'Air quality data is unavailable for this location.'}
+            </Typography>
+            {weather.airQuality?.pm25 != null ? (
+              <Typography variant="subtext" color={colors.textSecondary}>
+                PM2.5 {weather.airQuality.pm25.toFixed(1)} µg/m³
+                {weather.airQuality.pm10 != null
+                  ? ` · PM10 ${weather.airQuality.pm10.toFixed(1)} µg/m³`
+                  : ''}
+              </Typography>
+            ) : null}
+          </View>
+        ) : metricDetail === 'uv' ? (
+          <View style={{ gap: spacing.sm }}>
+            <Typography variant="body">
+              Current UV index: {weather.current.uvIndex ?? 'Unavailable'}.
+            </Typography>
+            <Typography variant="subtext" color={colors.textSecondary}>
+              Sun protection is advised when the UV index is 3 or higher.
+            </Typography>
+          </View>
+        ) : metricDetail === 'sunmoon' ? (
+          <View style={{ gap: spacing.sm }}>
+            <Typography variant="body">
+              Sunrise {formatTimeOrUnavailable(weather.sun.sunrise, preferences.timeFormat)} · Sunset{' '}
+              {formatTimeOrUnavailable(weather.sun.sunset, preferences.timeFormat)}
+            </Typography>
+            <Typography variant="subtext" color={colors.textSecondary}>
+              {weather.moon.phase} · {Math.round(weather.moon.illuminationPct)}% illuminated
+            </Typography>
+          </View>
+        ) : null}
+      </BottomSheet>
     </View>
   );
 }

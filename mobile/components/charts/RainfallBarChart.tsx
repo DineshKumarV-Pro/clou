@@ -43,7 +43,7 @@ export function RainfallBarChart({ data }: RainfallBarChartProps) {
     return {
       value: val,
       label,
-      frontColor: val >= 50 ? colors.chart.rainfall : '#93C5FD',
+      frontColor: val >= 50 ? colors.accent : 'rgba(37, 99, 235, 0.35)',
     };
   });
 
@@ -57,10 +57,10 @@ export function RainfallBarChart({ data }: RainfallBarChartProps) {
           marginBottom: spacing.md,
         }}
       >
-        <Typography variant="title" style={{ fontSize: 17 }}>
+        <Typography variant="overline" color={colors.textMuted}>
           Precipitation chance
         </Typography>
-        <Typography variant="caption" color={colors.chart.rainfall} style={{ fontWeight: '600' }}>
+        <Typography variant="subtext" color={colors.accent} style={{ fontWeight: '600' }}>
           Hourly %
         </Typography>
       </View>

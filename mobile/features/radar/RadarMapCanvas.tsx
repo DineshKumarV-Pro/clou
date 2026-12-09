@@ -1,8 +1,8 @@
 import React from 'react';
 import { Platform, View } from 'react-native';
-import { CloudRain, Layers } from 'lucide-react-native';
+import { CloudRain } from 'lucide-react-native';
 
-import { GlassPanel } from '@/components/ui/GlassPanel';
+import { PointDot } from '@/components/ui/PointDot';
 import { ScalePressable } from '@/components/ui/ScalePressable';
 import { Typography } from '@/components/ui/Typography';
 import { getGatewayBaseUrl } from '@/services/weather/gatewayClient';
@@ -120,14 +120,21 @@ export function RadarMapCanvas({
           gap: 8,
         }}
       >
-        <GlassPanel
-          intensity={36}
-          borderRadius={radius.full}
+        <View
           style={{
             flex: 1,
             flexDirection: 'row',
+            backgroundColor: colors.surface,
+            borderRadius: radius.full,
+            borderWidth: 1,
+            borderColor: colors.border,
             padding: 4,
             gap: 4,
+            elevation: 4,
+            shadowColor: colors.brandNavy,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.14,
+            shadowRadius: 24,
           }}
         >
           {layerOptions.map((opt) => {
@@ -137,26 +144,28 @@ export function RadarMapCanvas({
                 key={opt.id}
                 haptic="selection"
                 onPress={() => onSelectLayer(opt.id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
                 style={{
                   flex: 1,
-                  minHeight: 36,
+                  minHeight: 40,
                   borderRadius: radius.full,
-                  backgroundColor: active ? colors.accent : 'transparent',
+                  backgroundColor: active ? colors.textPrimary : 'transparent',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
                 <Typography
-                  variant="caption"
+                  variant="subtext"
                   color={active ? colors.textInverse : colors.textPrimary}
-                  style={{ fontWeight: active ? '700' : '500', fontSize: 12 }}
+                  style={{ fontWeight: active ? '600' : '500', fontSize: 13 }}
                 >
                   {opt.label}
                 </Typography>
               </ScalePressable>
             );
           })}
-        </GlassPanel>
+        </View>
       </View>
 
       {/* Bottom status / attribution bar */}
@@ -168,29 +177,36 @@ export function RadarMapCanvas({
           right: 12,
         }}
       >
-        <GlassPanel
-          intensity={40}
-          borderRadius={radius['2xl']}
+        <View
           style={{
+            backgroundColor: colors.surface,
+            borderRadius: radius.xl,
+            borderWidth: 1,
+            borderColor: colors.border,
             padding: spacing.md,
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: spacing.sm,
+            elevation: 4,
+            shadowColor: colors.brandNavy,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.14,
+            shadowRadius: 24,
           }}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-            <Layers size={15} color={colors.accent} />
-            <Typography variant="caption" color={colors.textSecondary} style={{ fontWeight: '600' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+            <PointDot size={10} strokeWidth={3} />
+            <Typography variant="subtext" color={colors.textPrimary} style={{ fontWeight: '500' }}>
               {gatewayUrl
-                ? `Live OpenWeather ${layer} layer`
+                ? `Live · ${layer} layer`
                 : 'Connect gateway URL for live weather map tiles'}
             </Typography>
           </View>
-          <Typography variant="caption" color={colors.textMuted} style={{ fontSize: 11 }}>
+          <Typography variant="subtext" color={colors.textMuted} style={{ fontSize: 11 }}>
             © OpenWeather
           </Typography>
-        </GlassPanel>
+        </View>
       </View>
     </View>
   );

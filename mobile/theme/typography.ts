@@ -1,9 +1,12 @@
 export const typography = {
   fontFamily: {
-    regular: 'System',
-    medium: 'System',
-    semibold: 'System',
-    bold: 'System',
+    display: 'Outfit_300Light',
+    heading: 'Outfit_500Medium',
+    regular: 'Figtree_400Regular',
+    medium: 'Figtree_500Medium',
+    semibold: 'Figtree_600SemiBold',
+    bold: 'Figtree_600SemiBold',
+    overline: 'Montserrat_500Medium',
   },
 
   fontSize: {

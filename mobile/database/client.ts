@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import * as SQLite from 'expo-sqlite';
 
 const DB_NAME = 'clou_weather.db';
-const CURRENT_SCHEMA_VERSION = 1;
+const CURRENT_SCHEMA_VERSION = 2;
 
 let dbPromise: Promise<SQLite.SQLiteDatabase | null> | null = null;
 
@@ -51,6 +51,11 @@ async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
       lat REAL NOT NULL,
       lon REAL NOT NULL,
       searched_at_ms INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS app_preferences (
+      key TEXT PRIMARY KEY NOT NULL,
+      value TEXT NOT NULL
     );
 
     PRAGMA user_version = ${CURRENT_SCHEMA_VERSION};

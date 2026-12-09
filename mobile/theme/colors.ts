@@ -1,43 +1,63 @@
 export const colors = {
-  // 60% Dominant — Backgrounds & Surfaces
-  background: '#EEF4FF',
+  // 60% Dominant — Canvas & Surfaces (02_Foundation)
+  background: '#F4F7FC',
   surface: '#FFFFFF',
-  surfaceSecondary: '#EAF2FF',
+  surfaceSecondary: '#E8EEF9',
   surfaceElevated: '#FFFFFF',
   brandNavy: '#0B1F4B',
 
-  // 30% Secondary — Structure, Typography & Brand Blue
-  border: '#CFE0FF',
+  // 30% Secondary — Hairlines, Ink & Signal Blue
+  border: '#D9E1F0',
   textPrimary: '#0B1F4B',
-  textSecondary: '#475A7C',
-  textMuted: '#7C93B8',
+  textSecondary: '#46547A',
+  textMuted: '#5F6C8E',
   textInverse: '#FFFFFF',
   accent: '#2563EB',
-  accentLight: '#DCE9FF',
+  accentLight: '#E8EEF9',
   accentSoft: '#93C5FD',
-  accentDark: '#0B1F4B',
+  accentDark: '#1F55CC',
 
-  // 10% Accent — Focal Highlights & Solar Core
+  // 10% Accent — The Point (mark/ring only, never text) & Point Text
   highlight: '#F97316',
+  highlightText: '#C2410C',
   highlightSoft: '#FDBA74',
+
+  // Air quality 5-level palette (label on every chip)
+  aqi: {
+    good: '#4FC3A5',
+    moderate: '#F2CB4E',
+    sensitive: '#F59E5B',
+    unhealthy: '#EC6B80',
+    severe: '#9B4DC4',
+  },
+
+  // Condition tints (chips and small fields only — no full-screen weather washes)
+  conditionTints: {
+    clear: '#FFF4DB',
+    cloud: '#E6ECF6',
+    rain: '#DCE8FD',
+    storm: '#E9E4F6',
+    snow: '#DFF1F6',
+    night: '#E1E5F4',
+  },
 
   // Weather-based accents
   weather: {
     sunny: '#F97316',
-    cloudy: '#475A7C',
+    cloudy: '#46547A',
     rainy: '#2563EB',
     stormy: '#0B1F4B',
     snowy: '#93C5FD',
-    foggy: '#7C93B8',
+    foggy: '#5F6C8E',
     clearNight: '#0B1F4B',
     partlyCloudy: '#FDBA74',
   },
 
   // Weather information
   status: {
-    success: '#16A34A',
-    warning: '#F97316',
-    danger: '#DC2626',
+    success: '#166534',
+    warning: '#92400E',
+    danger: '#B91C1C',
     info: '#2563EB',
   },
 
@@ -46,8 +66,8 @@ export const colors = {
     temperature: '#F97316',
     rainfall: '#2563EB',
     wind: '#14B8A6',
-    humidity: '#93C5FD',
-    uv: '#FDBA74',
+    humidity: '#2563EB',
+    uv: '#C2410C',
   },
 } as const;
 
